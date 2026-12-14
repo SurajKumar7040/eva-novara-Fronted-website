@@ -92,6 +92,83 @@ function ProductDetails({ product, onBack }) {
 
   const folder = documentFolderMap[product?.name] || "";
 
+  // Dynamic SEO Metadata for each product
+  useEffect(() => {
+    if (!product) return;
+
+    const slug = product.name
+      .toLowerCase()
+      .trim()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    const title = `${product.name} | EVA NOVARA Technologies`;
+
+    const description = (
+      product.seoDescription ||
+      product.description ||
+      `Explore ${product.name} by EVA NOVARA Technologies.`
+    ).slice(0, 160);
+
+    const canonicalUrl = `https://evanovara.com/products/${slug}`;
+
+    document.title = title;
+
+    // Meta Description
+    let metaDescription = document.querySelector(
+      'meta[name="description"]'
+    );
+
+    if (!metaDescription) {
+      metaDescription = document.createElement("meta");
+      metaDescription.setAttribute("name", "description");
+      document.head.appendChild(metaDescription);
+    }
+
+    metaDescription.setAttribute("content", description);
+
+    // Canonical URL
+    let canonical = document.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+
+    canonical.setAttribute("href", canonicalUrl);
+
+    // Open Graph Metadata
+    const setOgMeta = (property, content) => {
+      let tag = document.querySelector(
+        `meta[property="${property}"]`
+      );
+
+      if (!tag) {
+        tag = document.createElement("meta");
+        tag.setAttribute("property", property);
+        document.head.appendChild(tag);
+      }
+
+      tag.setAttribute("content", content);
+    };
+
+    setOgMeta("og:type", "product");
+    setOgMeta("og:title", title);
+    setOgMeta("og:description", description);
+    setOgMeta("og:url", canonicalUrl);
+    setOgMeta(
+      "og:image",
+      product.image
+        ? new URL(product.image, window.location.origin).href
+        : "https://evanovara.com/images/brand/eva-novara-icon.png"
+    );
+
+  }, [product]);
+
   useEffect(() => {
     setSelectedImage(product?.image || "");
     setLightboxImage("");

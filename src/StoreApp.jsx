@@ -1,4 +1,5 @@
 import productsData from "./data/products.js";
+import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import ProductDetails from "./ProductDetails.jsx";
@@ -25,6 +26,15 @@ const categories = [
 
 const filters = ["All", "Controllers", "Sensors", "Switches & Plugs", "Security"];
 
+function createProductSlug(name) {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 function money(amount) {
 
   return `₹${Number(amount || 0).toLocaleString("en-IN", {
@@ -50,6 +60,10 @@ function getImageUrl(image) {
 
 export default function App() {
 
+  const navigate = useNavigate();
+  
+  const { slug } = useParams();
+
   const [activeFilter, setActiveFilter] = useState("All");
 
   const [search, setSearch] = useState("");
@@ -71,6 +85,10 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [products] = useState(productsData);
+const routeProduct = products.find(
+  (product) => createProductSlug(product.name) === slug
+);
+
 const productsLoading = false;
 const productsError = "";
 
@@ -364,12 +382,14 @@ const response = await fetch("http://localhost:5000/api/orders", {
 
 
   function openProductDetails(product) {
+  setSelectedProduct(product);
 
-    setSelectedProduct(product);
+  const productSlug = createProductSlug(product.name);
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  navigate(`/products/${productSlug}`);
 
-  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 
 
@@ -467,16 +487,19 @@ const handleCustomerLogout = async () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }}
     />
-  ) : selectedProduct ? (
+  ) : (selectedProduct || routeProduct) ? (
     <ProductDetails
 
 
 
-          product={selectedProduct}
+          product={selectedProduct || routeProduct}
 
           onAddToCart={addToCart}
 
-          onBack={() => setSelectedProduct(null)}
+          onBack={() => {
+  setSelectedProduct(null);
+  navigate("/");
+}}
 
         />
 

@@ -525,7 +525,7 @@ const handleCustomerLogout = async () => {
 
     {/* Facebook */}
     <a
-      href="https://www.facebook.com/"
+      href="https://www.facebook.com/share/1EfrCDh7ps/"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Facebook"
@@ -536,7 +536,7 @@ const handleCustomerLogout = async () => {
 
     {/* Instagram */}
     <a
-      href="https://www.instagram.com/"
+      href="https://www.instagram.com/evanovara.technologies/"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Instagram"
